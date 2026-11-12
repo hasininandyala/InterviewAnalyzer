@@ -1,5 +1,7 @@
-# Training
+# LLM Training
 
-This directory will contain model training scripts and related resources.
+We will use Google Colab to fine-tune
+a pretrained language model.
 
-Training scripts will be added once the ML environment and model requirements have been determined based on available hardware.
+Training notebooks and evaluation scripts
+will be stored here.
