@@ -571,7 +571,17 @@ function submitAnswer(auto){             // auto = true when the timer ran out
  const wasRec=recorder && recorder.state==="recording";
  const hasVideo=!!state.video || wasRec;
  if(wasRec){ recorder.onstop=()=>stream.getTracks().forEach(t=>t.stop()); recorder.stop(); } // just release the camera
- state.answers.push({question:state.qs[state.i].text, text, hasVideo, timedOut:!!auto, star:document.querySelectorAll(".star:checked").length}); // later: send this to your AI
+ const entry={question:state.qs[state.i].text, text, hasVideo, timedOut:!!auto, star:document.querySelectorAll(".star:checked").length};
+ state.answers.push(entry);
+
+ // Checkpoint 4: send the typed answer to Person 2's Flask backend
+ if(text){
+   AI.evaluateAnswer({question:entry.question, answer:text}).then(result=>{
+     console.log("Backend result:", result);
+     entry.ai=result;   // saved so the feedback page can show it later (homework)
+   });
+ }
+
  state.i++;
  if(state.i<state.qs.length) loadQuestion(); else showFeedback();
 }
@@ -595,7 +605,7 @@ function showFeedback(){
 }
 /* ===== 5b. PLAN ===== */
 // BACKEND_URL is where your future Python (FastAPI/Flask) server will live. NEVER put API keys in this file.
-const BACKEND_URL = null;
+const BACKEND_URL = "http://127.0.0.1:5000";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function renderExtras(scores,avg){       // answer comparison, and improvement plan
  const first=state.answers.find(a=>a.text);
@@ -622,6 +632,7 @@ const AI = { async call(path,payload){ if(!BACKEND_URL) return {available:false}
  try{ const r=await fetch(BACKEND_URL+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}); return await r.json(); }
  catch(e){ return {available:false}; } } };
 ["generateQuestions","evaluateAnswer","analyzeStar","transcribe","analyzeSpeech","analyzeVideo","personalize","improvementPlan"].forEach(n=>AI[n]=p=>AI.call("/"+n,p));
+AI.evaluateAnswer = p => AI.call("/evaluate", p);
 const AI_MODULES = [  // [name, what it will do, planned tool, function]
 ["Answer evaluation","Scores the relevance, clarity, and quality of each answer.","LLM via backend","evaluateAnswer"],
 ["STAR-method analysis","Finds the Situation, Task, Action, and Result in your answer.","LLM via backend","analyzeStar"],
