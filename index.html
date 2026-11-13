@@ -496,7 +496,7 @@ function go(id){                         // guarded navigation (asks first if an
    if(hasProgress() && !confirm("Leave the interview? Your answers and progress so far will be lost.")) return;
    releaseCam(); resetVideo();
  }
- show(id);
+ show(id);function sub
 }
 function goBack(){ go(BACK[current()]||"home"); }
 async function startInterview(){
@@ -565,16 +565,54 @@ function resetVideo(){
  state.video=null; document.getElementById("recBtn").textContent="🔴 Start Recording";
  document.getElementById("file").value="";
 }
-function submitAnswer(auto){             // auto = true when the timer ran out
- const text=document.getElementById("textAns").value.trim();
- if(!auto && !text && !state.video){ alert("Please record, upload, or type an answer first."); return; }
- const wasRec=recorder && recorder.state==="recording";
- const hasVideo=!!state.video || wasRec;
- if(wasRec){ recorder.onstop=()=>stream.getTracks().forEach(t=>t.stop()); recorder.stop(); } // just release the camera
- state.answers.push({question:state.qs[state.i].text, text, hasVideo, timedOut:!!auto, star:document.querySelectorAll(".star:checked").length}); // later: send this to your AI
- state.i++;
- if(state.i<state.qs.length) loadQuestion(); else showFeedback();
+
+async function submitAnswer(auto) {
+  const text = document.getElementById("textAns").value.trim();
+
+  if (!auto && !text && !state.video) {
+    alert("Please record, upload, or type an answer first.");
+    return;
+  }
+
+  const wasRec = recorder && recorder.state === "recording";
+  const hasVideo = !!state.video || wasRec;
+
+  if (wasRec) {
+    recorder.onstop = () =>
+      stream.getTracks().forEach(t => t.stop());
+    recorder.stop();
+  }
+
+  const question = state.qs[state.i].text;
+
+  // Send typed answer to Flask
+  if (question && text) {
+    try {
+      const result = await evaluateAnswer(question, text);
+      console.log("Flask feedback:", result);
+    } catch (error) {
+      console.error("Backend error:", error);
+    }
+  }
+
+  // Keep the original interview progression
+  state.answers.push({
+    question,
+    text,
+    hasVideo,
+    timedOut: !!auto,
+    star: document.querySelectorAll(".star:checked").length
+  });
+
+  state.i++;
+
+  if (state.i < state.qs.length) {
+    loadQuestion();
+  } else {
+    showFeedback();
+  }
 }
+
 /* --- feedback (SIMULATED: random numbers for now) --- */
 function showFeedback(){
  stopTimer(); show("feedback");
@@ -593,6 +631,32 @@ function showFeedback(){
      <div class="sub i"><b>▲ To improve</b>${c[3]}</div>
      <div class="sub t"><b>💡 Suggestion</b>${c[4]}</div></div>`}).join("");
 }
+
+
+async function evaluateAnswer(question, answer) {
+  const response = await fetch(
+    "http://127.0.0.1:5000/evaluate",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: question,
+        answer: answer
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Evaluation failed");
+  }
+
+  return data;
+}
+
 /* ===== 5b. PLAN ===== */
 // BACKEND_URL is where your future Python (FastAPI/Flask) server will live. NEVER put API keys in this file.
 const BACKEND_URL = null;
@@ -649,6 +713,7 @@ function countUp(el,to,cb){              // animated number (instant if reduced 
  const t0=performance.now();
  (function f(t){ const p=Math.min((t-t0)/900,1), v=Math.round(to*(1-Math.pow(1-p,3))); el.textContent=v; cb&&cb(v); if(p<1) requestAnimationFrame(f); })(t0);
 }
+
  
 /* ===== 6. START ===== */
  
