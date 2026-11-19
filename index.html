@@ -1,824 +1,4 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InterviewIQ – AI Interview Coach</title>
-
-<style>
-:root {
-  --bg: #050E21;
-  --navy: #0B1F3F;
-  --orange: #FF7A1A;
-  --amber: #FFB347;
-  --glass: rgba(14,32,66,.75);
-  --line: rgba(130,170,255,.18);
-  --text: #EEF3FC;
-  --muted: #A3B3CF;
-  --good: #3DD598;
-  --bad: #FF7B7B;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Inter, system-ui, sans-serif;
-  line-height: 1.6;
-  min-height: 100vh;
-}
-
-.background {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at 90% 5%, rgba(255,122,26,.22), transparent 45%),
-    radial-gradient(ellipse at 10% 85%, rgba(30,79,216,.3), transparent 50%),
-    var(--bg);
-}
-
-nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding: 17px 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  flex-wrap: wrap;
-  background: rgba(5,14,33,.9);
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(12px);
-}
-
-.logo {
-  font-size: 1.4rem;
-  font-weight: 850;
-  cursor: pointer;
-}
-
-.logo span, .gradient {
-  background: linear-gradient(90deg, var(--orange), var(--amber));
-  color: transparent;
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.tab {
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid transparent;
-  border-radius: 25px;
-  padding: 9px 14px;
-}
-
-.tab:hover, .tab.active {
-  color: var(--text);
-  border-color: var(--orange);
-  background: rgba(255,122,26,.1);
-}
-
-.btn {
-  background: linear-gradient(135deg, var(--orange), #FF9A3D);
-  color: #1A0B00;
-  border: 0;
-  padding: 13px 25px;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 750;
-  margin: 6px 5px 6px 0;
-  transition: transform .2s, box-shadow .2s;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(255,122,26,.35);
-}
-
-.btn:disabled {
-  opacity: .55;
-  cursor: wait;
-  transform: none;
-}
-
-.btn.ghost {
-  background: rgba(255,255,255,.04);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
-
-.btn.small {
-  font-size: .9rem;
-  padding: 9px 16px;
-}
-
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-
-.wrap {
-  width: min(1050px, 90%);
-  margin: auto;
-  padding: 45px 0 70px;
-}
-
-.hero {
-  display: grid;
-  grid-template-columns: 1.1fr .9fr;
-  align-items: center;
-  gap: 45px;
-  min-height: 500px;
-}
-
-.wordmark {
-  font-size: clamp(3rem, 7vw, 5rem);
-  font-weight: 900;
-  letter-spacing: -.05em;
-  line-height: 1.1;
-}
-
-h1 {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  line-height: 1.2;
-}
-
-h2 {
-  font-size: 1.8rem;
-  margin: 0 0 12px;
-}
-
-h3 {
-  margin: 0 0 10px;
-}
-
-p {
-  margin: 8px 0 18px;
-}
-
-.note {
-  color: var(--muted);
-  font-size: .95rem;
-}
-
-.card {
-  background: var(--glass);
-  border: 1px solid var(--line);
-  padding: 23px;
-  border-radius: 18px;
-  margin: 15px 0;
-}
-
-.card:hover {
-  border-color: rgba(255,122,26,.45);
-}
-
-.preview {
-  box-shadow: 0 0 60px rgba(255,122,26,.12);
-}
-
-.grid-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 15px;
-}
-
-.grid-cards .card {
-  margin: 0;
-}
-
-.eyebrow {
-  color: var(--orange);
-  text-transform: uppercase;
-  font-size: .85rem;
-  font-weight: 750;
-  letter-spacing: .12em;
-}
-
-.label {
-  display: block;
-  margin: 18px 0 8px;
-  font-weight: 650;
-}
-
-input[type="text"], textarea {
-  width: 100%;
-  padding: 14px;
-  background: rgba(5,14,33,.75);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  font: inherit;
-}
-
-input:focus, textarea:focus {
-  outline: 1px solid var(--orange);
-}
-
-textarea {
-  min-height: 150px;
-  resize: vertical;
-}
-
-input[type="range"] {
-  width: 100%;
-  accent-color: var(--orange);
-}
-
-.option-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.option {
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 17px;
-  text-align: left;
-  color: var(--text);
-}
-
-.option.selected {
-  border-color: var(--orange);
-  background: rgba(255,122,26,.14);
-}
-
-.option strong {
-  display: block;
-  font-size: 1.1rem;
-}
-
-.option small {
-  color: var(--muted);
-}
-
-.row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.question {
-  font-size: 1.4rem;
-  font-weight: 750;
-  padding: 25px;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  margin: 20px 0;
-}
-
-.topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.timer {
-  color: var(--amber);
-  border: 1px solid var(--orange);
-  border-radius: 25px;
-  padding: 5px 15px;
-  font-weight: 750;
-  font-size: 1.15rem;
-}
-
-.timer.low {
-  color: var(--bad);
-}
-
-.progress {
-  height: 9px;
-  background: rgba(255,255,255,.12);
-  border-radius: 20px;
-  overflow: hidden;
-  margin-top: 12px;
-}
-
-.progress div {
-  height: 100%;
-  background: linear-gradient(90deg, var(--orange), var(--amber));
-  transition: width .3s;
-}
-
-video {
-  width: 100%;
-  max-height: 300px;
-  border-radius: 12px;
-  background: #000;
-  margin: 15px 0;
-  display: none;
-}
-
-.check {
-  display: block;
-  margin: 10px 0;
-}
-
-.check input {
-  accent-color: var(--orange);
-}
-
-.banner {
-  padding: 14px;
-  border: 1px solid rgba(255,122,26,.5);
-  background: rgba(255,122,26,.09);
-  border-radius: 12px;
-  margin: 18px 0;
-}
-
-.success {
-  color: var(--good);
-}
-
-.error {
-  color: var(--bad);
-}
-
-.star-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-
-.star-score {
-  text-align: center;
-  padding: 20px 5px;
-  border-radius: 12px;
-  background: rgba(255,255,255,.05);
-}
-
-.star-score b {
-  display: block;
-  font-size: 1.8rem;
-  color: var(--amber);
-}
-
-.star-score span {
-  font-size: .85rem;
-}
-
-.tag {
-  display: inline-block;
-  border: 1px solid var(--orange);
-  color: var(--amber);
-  border-radius: 20px;
-  padding: 2px 10px;
-  font-size: .72rem;
-  font-weight: 750;
-  vertical-align: middle;
-}
-
-pre {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-footer {
-  padding: 25px 6%;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  text-align: center;
-}
-
-@media (max-width: 750px) {
-  .hero {
-    grid-template-columns: 1fr;
-    padding-top: 30px;
-  }
-
-  .star-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-</style>
-</head>
-
-<body>
-
-<div class="background"></div>
-
-<nav>
-  <div class="logo" onclick="go('home')">
-    Interview<span>IQ</span>
-  </div>
-
-  <div class="tabs">
-    <button class="tab" data-page="home" onclick="go('home')">Home</button>
-    <button class="tab" data-page="setup" onclick="go('setup')">Start Practicing</button>
-    <button class="tab" data-page="ai" onclick="go('ai')">AI Roadmap</button>
-    <button class="tab" data-page="about" onclick="go('about')">About Us</button>
-  </div>
-</nav>
-
-<!-- HOME PAGE -->
-
-<section id="home" class="page active">
-  <div class="wrap">
-    <div class="hero">
-      <div>
-        <div class="wordmark">
-          Interview<span class="gradient">IQ</span>
-        </div>
-
-        <h1>
-          Turn Practice Into Your
-          <span class="gradient">Competitive Edge.</span>
-        </h1>
-
-        <p class="note">
-          Practice interviews, strengthen your answers,
-          and prepare for real opportunities.
-          AI-generated evaluation is coming soon.
-        </p>
-
-        <button class="btn" onclick="go('setup')">
-          Start Practicing →
-        </button>
-
-        <button class="btn ghost" onclick="document.getElementById('features').scrollIntoView()">
-          See what you get
-        </button>
-      </div>
-
-      <div class="card preview">
-        <h3>Sample feedback</h3>
-        <p class="note">Simulated preview</p>
-        <h1 class="gradient">82/100</h1>
-
-        <p>Verbal Content</p>
-        <div class="progress"><div style="width:86%"></div></div>
-
-        <p>Speech Delivery</p>
-        <div class="progress"><div style="width:78%"></div></div>
-
-        <p>Eye Contact</p>
-        <div class="progress"><div style="width:71%"></div></div>
-
-        <p>Body Language</p>
-        <div class="progress"><div style="width:84%"></div></div>
-
-        <p class="note">
-          These are demonstration scores, not actual analysis.
-        </p>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="eyebrow">Our Mission</div>
-      <h2>Great candidates deserve great preparation.</h2>
-      <p>
-        InterviewIQ helps students practice interview questions
-        and understand how they can improve their responses.
-      </p>
-    </div>
-
-    <div id="features" style="margin-top:50px">
-      <h2>What you get</h2>
-
-      <div class="grid-cards">
-        <div class="card">
-          <h3>🗣️ Verbal Feedback</h3>
-          <p class="note">Practice structuring answers using STAR.</p>
-        </div>
-
-        <div class="card">
-          <h3>🎙️ Speech Delivery</h3>
-          <p class="note">Speech analysis is planned for later versions.</p>
-        </div>
-
-        <div class="card">
-          <h3>👁️ Eye Contact</h3>
-          <p class="note">Camera-based tracking is planned.</p>
-        </div>
-
-        <div class="card">
-          <h3>🧍 Body Language</h3>
-          <p class="note">Posture analysis is planned.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SETUP PAGE -->
-
-<section id="setup" class="page">
-  <div class="wrap">
-
-    <button class="btn ghost small" onclick="go('home')">
-      ← Back to Home
-    </button>
-
-    <h2>Set up your interview</h2>
-
-    <p class="note">
-      Choose a difficulty level and customize your practice session.
-    </p>
-
-    <h3>Difficulty preset</h3>
-
-    <div class="option-grid">
-      <button class="option" id="easy" onclick="selectLevel('easy')">
-        <strong>Easy</strong>
-        <small>3 questions · 2 minutes each</small>
-      </button>
-
-      <button class="option" id="medium" onclick="selectLevel('medium')">
-        <strong>Medium</strong>
-        <small>4 questions · 90 seconds each</small>
-      </button>
-
-      <button class="option" id="hard" onclick="selectLevel('hard')">
-        <strong>Hard</strong>
-        <small>5 questions · 1 minute each</small>
-      </button>
-    </div>
-
-    <div class="card">
-      <h3>Customize</h3>
-
-      <label class="label">
-        Number of questions: <span id="countVal">4</span>
-      </label>
-
-      <input type="range" id="countRange"
-             min="3" max="20" value="4"
-             oninput="updateSettings()">
-
-      <label class="label">
-        Time per question: <span id="timeVal">1:30</span>
-      </label>
-
-      <input type="range" id="timeRange"
-             min="60" max="300" step="15" value="90"
-             oninput="updateSettings()">
-
-      <div class="banner" id="summaryBox">
-        4 questions · 1:30 per question
-      </div>
-
-      <p class="note">
-        Questions automatically submit when the timer reaches zero.
-      </p>
-    </div>
-
-    <button class="btn" onclick="startInterview()">
-      Begin Interview →
-    </button>
-
-  </div>
-</section>
-
-<!-- INTERVIEW PAGE -->
-
-<section id="interview" class="page">
-  <div class="wrap">
-
-    <button class="btn ghost small" onclick="leaveInterview()">
-      ← Back to Setup
-    </button>
-
-    <div class="topline">
-      <strong id="progText">Question 1</strong>
-      <span class="timer" id="timer">02:00</span>
-    </div>
-
-    <div class="progress">
-      <div id="progBar" style="width:0%"></div>
-    </div>
-
-    <div class="question" id="qText"></div>
-
-    <label class="label" for="ownQ">
-      Practice with your own question
-    </label>
-
-    <input type="text" id="ownQ"
-           placeholder="Type a question you want to practice..."
-           oninput="setOwnQ()">
-
-    <p class="note">
-      Question generation is not connected yet, so enter your own question.
-    </p>
-
-    <div class="card">
-      <h3>Optional video recording</h3>
-
-      <video id="vid" playsinline controls></video>
-
-      <button class="btn small" id="recBtn" onclick="toggleRecord()">
-        🔴 Start Recording
-      </button>
-
-      <label class="btn ghost small">
-        Upload video
-        <input type="file" id="videoFile"
-               accept="video/*"
-               onchange="loadFile(event)"
-               style="display:none">
-      </label>
-
-      <p class="note" id="recStatus">
-        You do not need to record for text-answer testing.
-      </p>
-    </div>
-
-    <div class="card">
-      <h3>STAR checklist</h3>
-
-      <p class="note">
-        Check the parts of STAR you included in your answer.
-      </p>
-
-      <label class="check">
-        <input type="checkbox" class="star"> Situation
-      </label>
-
-      <label class="check">
-        <input type="checkbox" class="star"> Task
-      </label>
-
-      <label class="check">
-        <input type="checkbox" class="star"> Action
-      </label>
-
-      <label class="check">
-        <input type="checkbox" class="star"> Result
-      </label>
-    </div>
-
-    <h3>Text answer (for testing)</h3>
-
-    <textarea id="textAns"
-      placeholder="Type your interview answer here..."></textarea>
-
-    <p id="submitStatus" class="note"></p>
-
-    <button class="btn" id="nextBtn" onclick="submitAnswer(false)">
-      Submit & Continue →
-    </button>
-
-  </div>
-</section>
-
-<!-- FEEDBACK PAGE -->
-
-<section id="feedback" class="page">
-  <div class="wrap">
-
-    <h2>Your Feedback <span class="tag">Session Complete</span></h2>
-
-    <div class="banner">
-      This prototype uses fixed STAR test scores from Flask.
-      Real AI analysis has not been connected yet.
-    </div>
-
-    <div class="card">
-      <h2>Interview Summary</h2>
-      <p id="sessionSummary"></p>
-    </div>
-
-    <div class="card">
-      <h2>Backend STAR Feedback</h2>
-      <p class="note">
-        These scores come from your Flask test endpoint.
-        They are placeholders, not AI evaluations.
-      </p>
-
-      <div id="backendResults"></div>
-    </div>
-
-    <div class="card">
-      <h3>Self-assessment</h3>
-      <p id="starSelf"></p>
-    </div>
-
-    <div class="card">
-      <h3>What comes next?</h3>
-      <p class="note">
-        Your team will connect the pretrained language model
-        to replace the fixed STAR scores with generated feedback.
-        Speech and video analysis are planned for later stages.
-      </p>
-    </div>
-
-    <button class="btn" onclick="go('setup')">
-      Practice Again →
-    </button>
-
-    <button class="btn ghost" onclick="go('home')">
-      Home
-    </button>
-
-  </div>
-</section>
-
-<!-- AI ROADMAP -->
-
-<section id="ai" class="page">
-  <div class="wrap">
-
-    <h2>AI Roadmap</h2>
-    <p class="note">
-      InterviewIQ is being developed in stages.
-    </p>
-
-    <div class="grid-cards">
-      <div class="card">
-        <h3>1. Frontend and Flask</h3>
-        <p>
-          Connect the interview website to a Python backend.
-        </p>
-      </div>
-
-      <div class="card">
-        <h3>2. LLM Evaluation</h3>
-        <p>
-          Use a pretrained LLM to analyze interview answers.
-        </p>
-      </div>
-
-      <div class="card">
-        <h3>3. Fine-tuning</h3>
-        <p>
-          Experiment with training data labeled using STAR.
-        </p>
-      </div>
-
-      <div class="card">
-        <h3>4. Speech and Video</h3>
-        <p>
-          Add transcription, filler-word analysis,
-          eye contact, and posture tracking.
-        </p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ABOUT -->
-
-<section id="about" class="page">
-  <div class="wrap">
-
-    <h2>About InterviewIQ</h2>
-
-    <div class="card">
-      <h3>Built by students, for students</h3>
-
-      <p>
-        InterviewIQ is a student-developed project focused
-        on making interview practice more accessible.
-      </p>
-
-      <p>
-        The project is being developed through the
-        Data Science Development Group (DSDG).
-      </p>
-    </div>
-
-    <button class="btn" onclick="go('setup')">
-      Start Practicing →
-    </button>
-
-  </div>
-</section>
-
-<footer>
-  InterviewIQ · Student Project · Free to Use
-  <p>AI evaluation, speech, and video analysis are under development.</p>
-</footer>
-
-<script>
-
 // ===========================
 // 1. CONFIGURATION
 // ===========================
@@ -830,6 +10,10 @@ const LEVELS = {
   medium: { count: 4, seconds: 90 },
   hard: { count: 5, seconds: 60 }
 };
+
+// ===========================
+// 2. STATE
+// ===========================
 
 let state = {
   level: "medium",
@@ -848,9 +32,8 @@ let recorder = null;
 let stream = null;
 let videoChunks = [];
 
-
 // ===========================
-// 2. NAVIGATION
+// 3. NAVIGATION
 // ===========================
 
 function show(id) {
@@ -875,10 +58,19 @@ function show(id) {
 function go(id) {
   if (state.submitting) return;
 
-  if (document.getElementById("interview")
-      .classList.contains("active")) {
+  if (
+    document.getElementById("interview").classList.contains("active")
+  ) {
+    const hasProgress =
+      state.answers.length > 0 ||
+      document.getElementById("textAns").value.trim() !== "" ||
+      state.video !== null ||
+      (recorder && recorder.state === "recording");
 
-    if (!confirm("Leave the interview? Your current progress will be lost.")) {
+    if (
+      hasProgress &&
+      !confirm("Leave the interview? Your current progress will be lost.")
+    ) {
       return;
     }
 
@@ -894,9 +86,8 @@ function leaveInterview() {
   go("setup");
 }
 
-
 // ===========================
-// 3. INTERVIEW SETTINGS
+// 4. INTERVIEW SETTINGS
 // ===========================
 
 function formatTime(seconds) {
@@ -918,15 +109,23 @@ function selectLevel(level) {
 }
 
 function updateSettings(clearPreset = true) {
-  state.count = Number(document.getElementById("countRange").value);
-  state.seconds = Number(document.getElementById("timeRange").value);
+  state.count = Number(
+    document.getElementById("countRange").value
+  );
+
+  state.seconds = Number(
+    document.getElementById("timeRange").value
+  );
 
   if (clearPreset) {
     state.level = "custom";
   }
 
-  document.getElementById("countVal").textContent = state.count;
-  document.getElementById("timeVal").textContent = formatTime(state.seconds);
+  document.getElementById("countVal").textContent =
+    state.count;
+
+  document.getElementById("timeVal").textContent =
+    formatTime(state.seconds);
 
   document.getElementById("summaryBox").textContent =
     `${state.count} questions · ${formatTime(state.seconds)} per question`;
@@ -939,18 +138,17 @@ function updateSettings(clearPreset = true) {
   });
 }
 
-
 // ===========================
-// 4. START INTERVIEW
+// 5. START INTERVIEW
 // ===========================
 
 function startInterview() {
   stopTimer();
-  stopCamera();
   resetVideo();
 
   state.index = 0;
   state.answers = [];
+
   state.questions = Array.from(
     { length: state.count },
     () => ({ text: "" })
@@ -967,12 +165,14 @@ function loadQuestion() {
     `Question ${state.index + 1} of ${state.questions.length}`;
 
   document.getElementById("progBar").style.width =
-    `${state.index / state.questions.length * 100}%`;
+    `${(state.index / state.questions.length) * 100}%`;
 
   document.getElementById("ownQ").value = question.text;
   document.getElementById("textAns").value = "";
 
   document.getElementById("submitStatus").textContent = "";
+
+  document.getElementById("submitStatus").className = "note";
 
   document.querySelectorAll(".star").forEach(box => {
     box.checked = false;
@@ -986,7 +186,6 @@ function loadQuestion() {
   document.getElementById("nextBtn").disabled = false;
 
   resetVideo();
-
   renderQuestion();
   startTimer();
 }
@@ -1005,9 +204,8 @@ function setOwnQ() {
   renderQuestion();
 }
 
-
 // ===========================
-// 5. TIMER
+// 6. TIMER
 // ===========================
 
 function startTimer() {
@@ -1049,9 +247,8 @@ function drawTimer() {
   );
 }
 
-
 // ===========================
-// 6. OPTIONAL VIDEO
+// 7. VIDEO RECORDING
 // ===========================
 
 async function toggleRecord() {
@@ -1078,7 +275,6 @@ async function toggleRecord() {
     await video.play();
 
     videoChunks = [];
-
     recorder = new MediaRecorder(stream);
 
     recorder.ondataavailable = event => {
@@ -1089,10 +285,13 @@ async function toggleRecord() {
 
     recorder.onstop = () => {
       const blob = new Blob(videoChunks, {
-        type: recorder.mimeType
+        type: recorder.mimeType || "video/webm"
       });
 
-      stopCamera();
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
 
       state.video = blob;
 
@@ -1132,6 +331,7 @@ function stopCamera() {
 
 function loadFile(event) {
   const file = event.target.files[0];
+
   if (!file) return;
 
   stopCamera();
@@ -1139,6 +339,7 @@ function loadFile(event) {
   state.video = file;
 
   const video = document.getElementById("vid");
+
   video.srcObject = null;
   video.src = URL.createObjectURL(file);
   video.style.display = "block";
@@ -1162,6 +363,7 @@ function resetVideo() {
   video.style.display = "none";
 
   document.getElementById("videoFile").value = "";
+
   document.getElementById("recBtn").textContent =
     "🔴 Start Recording";
 
@@ -1169,9 +371,8 @@ function resetVideo() {
     "You do not need to record for text-answer testing.";
 }
 
-
 // ===========================
-// 7. CONNECT TO FLASK
+// 8. CONNECT TO FLASK
 // ===========================
 
 async function evaluateAnswer(question, answer) {
@@ -1200,9 +401,8 @@ async function evaluateAnswer(question, answer) {
   return data;
 }
 
-
 // ===========================
-// 8. SUBMIT AN ANSWER
+// 9. SUBMIT ANSWER
 // ===========================
 
 async function submitAnswer(auto = false) {
@@ -1222,23 +422,25 @@ async function submitAnswer(auto = false) {
 
   const hasVideo = Boolean(state.video || recording);
 
-  // Check question
   if (!question) {
     status.textContent =
       "Please enter a practice question first.";
+
     status.className = "error";
     return;
   }
 
-  // Text OR video is allowed for the local practice flow
   if (!auto && !answer && !hasVideo) {
     status.textContent =
       "Please type an answer or record/upload a video.";
+
     status.className = "error";
     return;
   }
 
   state.submitting = true;
+
+  stopTimer();
 
   const button = document.getElementById("nextBtn");
 
@@ -1251,18 +453,14 @@ async function submitAnswer(auto = false) {
   let feedback = null;
   let backendError = null;
 
-  // Only typed answers can use the Flask endpoint for now
   if (answer) {
     try {
-      feedback = await evaluateAnswer(
-        question,
-        answer
-      );
+      feedback = await evaluateAnswer(question, answer);
 
       console.log("Flask feedback:", feedback);
 
       status.textContent =
-        "Answer successfully sent to Flask!";
+        "Answer successfully evaluated by the Flask backend.";
 
       status.className = "success";
 
@@ -1278,7 +476,6 @@ async function submitAnswer(auto = false) {
     }
   }
 
-  // Stop any ongoing recording
   if (recording) {
     stopCamera();
   }
@@ -1303,20 +500,9 @@ async function submitAnswer(auto = false) {
   }
 }
 
-
 // ===========================
-// 9. DISPLAY FEEDBACK
+// 10. DISPLAY FEEDBACK
 // ===========================
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[char]));
-}
 
 function showFeedback() {
   stopTimer();
@@ -1354,6 +540,7 @@ function showFeedback() {
     answer.className = "note";
     answer.textContent =
       item.text || "No typed answer provided.";
+
     card.appendChild(answer);
 
     if (item.feedback) {
@@ -1380,14 +567,14 @@ function showFeedback() {
 
       const feedbackText = document.createElement("p");
       feedbackText.textContent =
-        item.feedback.feedback || "Test response received.";
+        item.feedback.feedback || "Evaluation completed.";
 
       card.appendChild(feedbackText);
 
       const note = document.createElement("p");
       note.className = "note";
       note.textContent =
-        "Fixed test values from Flask — not AI-generated scores.";
+        "Experimental evaluation generated by the local Qwen model.";
 
       card.appendChild(note);
 
@@ -1423,15 +610,9 @@ function showFeedback() {
     `out of 4 STAR components per question.`;
 }
 
-
 // ===========================
-// 10. INITIALIZE
+// 11. INITIALIZE
 // ===========================
 
 selectLevel("medium");
 show("home");
-
-</script>
-
-</body>
-</html>
