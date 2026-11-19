@@ -352,7 +352,11 @@ nav{flex-wrap:wrap;gap:8px 16px}
 <section id="feedback" class="page"><div class="wrap">
  <button class="btn ghost small back" onclick="goBack()" aria-label="Go back to setup">← Back to Setup</button>
  <h2>Your feedback <span class="tag live">Session complete</span></h2>
- <div class="banner">⚠️ <b>Simulated feedback.</b> These scores and comments are randomly generated placeholders. No real AI has analyzed your answers or video yet.</div>
+  <div class="banner">⚠️ <b>Partly simulated.</b> STAR scores below come from the backend. The other category scores are still random placeholders until speech and video analysis are connected.</div>
+ <h2 style="margin-top:28px">STAR evaluation <span class="tag backend">From backend</span></h2>
+ <p class="note" id="starStatus"></p>
+ <div id="starResults"></div>
+ <h2 style="margin-top:34px">Other categories <span class="tag demo">Simulated</span></h2>
  <div class="card score">
    <div class="ring" id="ring"><span id="overall">0</span></div>
    <div><h3>Overall score</h3><p id="summary"></p><div class="row" id="highlights"></div></div>
@@ -574,32 +578,69 @@ function submitAnswer(auto){             // auto = true when the timer ran out
  const entry={question:state.qs[state.i].text, text, hasVideo, timedOut:!!auto, star:document.querySelectorAll(".star:checked").length};
  state.answers.push(entry);
 
- // Checkpoint 4: send the typed answer to Person 2's Flask backend
- if(text){
-   AI.evaluateAnswer({question:entry.question, answer:text}).then(result=>{
-     console.log("Backend result:", result);
-     entry.ai=result;   // saved so the feedback page can show it later (homework)
-   });
+  // Send the typed answer to the Flask backend (/evaluate) and keep the request so the feedback page can wait for it
+ if(!entry.question){
+   entry.aiPromise=Promise.resolve({skipped:"This question has no text, so it wasn't sent for AI feedback. Type your own question to get STAR feedback."});
+ } else if(!text){
+   entry.aiPromise=Promise.resolve({skipped:"No typed answer, so there is no STAR feedback for this question."});
+ } else {
+   entry.aiPromise=AI.evaluateAnswer({question:entry.question, answer:text});
  }
+ entry.aiPromise.then(r=>{ entry.ai=r; console.log("Backend result:", r); });
 
  state.i++;
  if(state.i<state.qs.length) loadQuestion(); else showFeedback();
 }
 
-/* --- feedback (SIMULATED: random numbers for now) --- */
+/* --- STAR feedback from the Flask backend --- */
+function withTimeout(p,ms){
+  return Promise.race([p, new Promise(res=>setTimeout(()=>res({timeout:true}),ms))]);
+}
+function starCard(a,i,r){
+  const head=`<h3>Question ${i+1}</h3><p class="note">${esc(a.question||"(no question text)")}</p>`;
+  let body;
+  if(r.skipped) body=`<p class="note">${esc(r.skipped)}</p>`;
+  else if(r.timeout) body=`<p class="note" style="color:var(--bad)">The AI took too long to respond. Please try again.</p>`;
+  else if(r.available===false) body=`<p class="note" style="color:var(--bad)">Couldn't reach the AI backend. Make sure Flask is running on port 5000, then try again.</p>`;
+  else if(r.error) body=`<p class="note" style="color:var(--bad)">The backend couldn't evaluate this answer: ${esc(r.error)}</p>`;
+  else if(typeof r.situation!=="number") body=`<p class="note" style="color:var(--bad)">The backend sent an unexpected response.</p>`;
+  else {
+    const parts=[["S","Situation","situation"],["T","Task","task"],["A","Action","action"],["R","Result","result"]];
+    const boxes=parts.map(([l,name,k])=>{
+      const ok=r[k]===1;
+      return `<div style="flex:1;text-align:center;padding:10px;border-radius:10px;background:${ok?"rgba(80,200,120,.15)":"rgba(255,90,90,.15)"}"><b style="font-size:1.4rem">${ok?1:0}</b><div class="note">${l} · ${name}</div></div>`;
+    }).join("");
+    body=`<div style="display:flex;gap:10px;margin:12px 0">${boxes}</div><p><b>Feedback:</b> ${esc(r.feedback||"")}</p>`;
+  }
+  return `<div class="card" style="margin-bottom:14px">${head}${body}</div>`;
+}
+async function renderStar(){
+  const run=(state.starRun=(state.starRun||0)+1);   // ignore results from an older session
+  const status=document.getElementById("starStatus"), box=document.getElementById("starResults");
+  box.innerHTML="";
+  if(!state.answers.length){ status.textContent="No answers to evaluate."; return; }
+  status.textContent="Evaluating your answers… this can take a little while once the AI model is connected.";
+  const results=await Promise.all(state.answers.map(a=>withTimeout(a.aiPromise||Promise.resolve({skipped:"No typed answer."}),60000)));
+  if(run!==state.starRun) return;
+  status.textContent="";
+  box.innerHTML=state.answers.map((a,i)=>starCard(a,i,results[i])).join("");
+}
+
+/* --- feedback: STAR from backend, other categories still simulated --- */
 function showFeedback(){
  stopTimer(); show("feedback");
- // FUTURE: replace these random numbers with results from AI.evaluateAnswer / AI.analyzeSpeech / AI.analyzeVideo
+ renderStar();
+ // Other categories (speech, video) are still simulated until those AI modules are connected
  const scores=CATS.map(()=>55+Math.floor(Math.random()*40));
  const avg=Math.round(scores.reduce((a,b)=>a+b)/scores.length);
  renderExtras(scores,avg);
  countUp(document.getElementById("overall"),avg,v=>{document.getElementById("ring").style.background=`conic-gradient(var(--orange) ${v*3.6}deg,rgba(255,255,255,.12) 0)`;});
  const given=state.answers.filter(a=>a.text||a.hasVideo).length, timed=state.answers.filter(a=>a.timedOut).length;
- document.getElementById("summary").textContent=`You answered ${given} of ${state.qs.length} TYPES[state.type][0].toLowerCase()questions({fmt(state.limit)} per question).`+(timed?` ${timed} auto-submitted when time ran out.`:"");
+ document.getElementById("summary").textContent=`You answered ${given} of ${state.qs.length} ${TYPES[state.type][0].toLowerCase()} questions (${fmt(state.limit)} per question).`+(timed?` ${timed} auto-submitted when time ran out.`:"");
  document.getElementById("cats").innerHTML=CATS.map((c,k)=>{
    const s=scores[k], col=s>=80?"var(--good)":s>=65?"var(--ok)":"var(--bad)";
-   return `<div class="card"><div class="chead"><h3>${c[1]} c[0]<spanclass="tagdemo">Demo</span></h3><spanclass="pill"style="background:{col}">${s}</span></div>
-     <div class="bar"><div style="width:s%;background:{col}"></div></div>
+   return `<div class="card"><div class="chead"><h3>${c[1]} ${c[0]} <span class="tag demo">Demo</span></h3><span class="pill" style="background:${col}">${s}</span></div>
+     <div class="bar"><div style="width:${s}%;background:${col}"></div></div>
      <div class="sub s"><b>✔ Strength</b>${c[2]}</div>
      <div class="sub i"><b>▲ To improve</b>${c[3]}</div>
      <div class="sub t"><b>💡 Suggestion</b>${c[4]}</div></div>`}).join("");
@@ -644,7 +685,7 @@ function renderExtras(scores,avg){       // answer comparison, and improvement p
  document.getElementById("starSelf").textContent=`STAR checklist: you ticked ${st} of 4 parts per answer on average. Typed answers: ${wc} words, ${fc} filler-word matches (simple counting, not AI; "like" can be legitimate).`;
  buildSelf();
  const low=scores.map((v,k)=>[v,k]).sort((a,b)=>a[0]-b[0]).slice(0,2);
- const items=low.map(([v,k])=>`<li><b>CATS[k][0]({v}):</b> ${CATS[k][4]}</li>`);
+ const items=low.map(([v,k])=>`<li><b>${CATS[k][0]} (${v}):</b> ${CATS[k][4]}</li>`);
  if(timed) items.push(`<li><b>Time management:</b> ${timed} answer(s) ran out of time. Lead with your main point so you finish inside the limit.</li>`);
  items.push(`<li><b>Next session:</b> repeat ${TYPES[state.type][0]} mode and try to improve your focus area.</li>`);
  document.getElementById("plan").innerHTML=items.join("");
