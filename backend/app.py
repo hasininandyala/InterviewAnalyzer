@@ -1,4 +1,4 @@
-
+from llm_evaluator import evaluate_interview
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -52,13 +52,16 @@ def evaluate():
         }), 400
 
     # Temporary feedback (AI will replace this later)
-    return jsonify({
-        "situation": 1,
-        "task": 0,
-        "action": 1,
-        "result": 0,
-        "feedback": "Test feedback: Your answer was received."
-    })
+    # Generate AI feedback using the local Qwen model
+    try:
+        result = evaluate_interview(question, answer)
+        return jsonify(result)
+
+    except Exception as error:
+        print(f"LLM evaluation error: {error}")
+        return jsonify({
+        "error": "The AI evaluator is currently unavailable. Please try again."
+        }), 503
 
 
 # Start Flask server
