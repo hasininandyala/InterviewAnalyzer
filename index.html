@@ -569,27 +569,55 @@ function resetVideo(){
  state.video=null; document.getElementById("recBtn").textContent="🔴 Start Recording";
  document.getElementById("file").value="";
 }
-function submitAnswer(auto){             // auto = true when the timer ran out
+// Stops the camera if it is still recording and waits for the finished file.
+// Returns the recording/uploaded file, or null if there is none.
+function finishRecording(){
+  return new Promise(resolve=>{
+    if(!(recorder && recorder.state==="recording")){ resolve(state.video||null); return; }
+    recorder.onstop=()=>{
+      const blob=new Blob(chunks,{type:"video/webm"});
+      stream.getTracks().forEach(t=>t.stop());
+      resolve(blob);
+    };
+    recorder.stop();
+  });
+}
+
+async function submitAnswer(auto){       // auto = true when the timer ran out
+ if(state.submitting) return;            // prevent submitting the same answer twice
  const text=document.getElementById("textAns").value.trim();
- if(!auto && !text && !state.video){ alert("Please record, upload, or type an answer first."); return; }
  const wasRec=recorder && recorder.state==="recording";
- const hasVideo=!!state.video || wasRec;
- if(wasRec){ recorder.onstop=()=>stream.getTracks().forEach(t=>t.stop()); recorder.stop(); } // just release the camera
- const entry={question:state.qs[state.i].text, text, hasVideo, timedOut:!!auto, star:document.querySelectorAll(".star:checked").length};
- state.answers.push(entry);
+ if(!auto && !text && !state.video && !wasRec){ alert("Please record, upload, or type an answer first."); return; }
 
-  // Send the typed answer to the Flask backend (/evaluate) and keep the request so the feedback page can wait for it
- if(!entry.question){
-   entry.aiPromise=Promise.resolve({skipped:"This question has no text, so it wasn't sent for AI feedback. Type your own question to get STAR feedback."});
- } else if(!text){
-   entry.aiPromise=Promise.resolve({skipped:"No typed answer, so there is no STAR feedback for this question."});
- } else {
-   entry.aiPromise=AI.evaluateAnswer({question:entry.question, answer:text});
+ state.submitting=true;
+ const submitBtns=[...document.querySelectorAll('[onclick*="submitAnswer"]')];
+ submitBtns.forEach(b=>b.disabled=true);
+ try{
+   const video=await finishRecording();  // if still recording, wait for the file instead of throwing it away
+   const entry={question:state.qs[state.i].text, text, hasVideo:!!video, timedOut:!!auto, star:document.querySelectorAll(".star:checked").length};
+   state.answers.push(entry);
+
+   // Recording → /evaluate-recording (Whisper + Qwen). Typed only → /evaluate (Qwen).
+   if(!entry.question){
+     entry.aiPromise=Promise.resolve({skipped:"This question has no text, so it wasn't sent for AI feedback. Type your own question to get STAR feedback."});
+   } else if(video){
+     entry.kind="recording";
+     entry.aiPromise=AI.evaluateRecording(entry.question, video);
+   } else if(text){
+     entry.kind="typed";
+     entry.aiPromise=AI.evaluateAnswer({question:entry.question, answer:text});
+   } else {
+     entry.aiPromise=Promise.resolve({skipped:"No answer was given for this question."});
+   }
+   entry.aiPromise.then(r=>{ entry.ai=r; console.log("Backend result:", r); });
+
+   resetVideo();                          // so the next question starts without the old recording
+   state.i++;
+   if(state.i<state.qs.length) loadQuestion(); else showFeedback();
+ } finally {
+   state.submitting=false;
+   submitBtns.forEach(b=>b.disabled=false);
  }
- entry.aiPromise.then(r=>{ entry.ai=r; console.log("Backend result:", r); });
-
- state.i++;
- if(state.i<state.qs.length) loadQuestion(); else showFeedback();
 }
 
 /* --- STAR feedback from the Flask backend --- */
@@ -598,19 +626,24 @@ function withTimeout(p,ms){
 }
 function starCard(a,i,r){
   const head=`<h3>Question ${i+1}</h3><p class="note">${esc(a.question||"(no question text)")}</p>`;
+  const bad=msg=>`<p class="note" style="color:var(--bad)">${msg}</p>`;
   let body;
   if(r.skipped) body=`<p class="note">${esc(r.skipped)}</p>`;
-  else if(r.timeout) body=`<p class="note" style="color:var(--bad)">The AI took too long to respond. Please try again.</p>`;
-  else if(r.available===false) body=`<p class="note" style="color:var(--bad)">Couldn't reach the AI backend. Make sure Flask is running on port 5000, then try again.</p>`;
-  else if(r.error) body=`<p class="note" style="color:var(--bad)">The backend couldn't evaluate this answer: ${esc(r.error)}</p>`;
-  else if(typeof r.situation!=="number") body=`<p class="note" style="color:var(--bad)">The backend sent an unexpected response.</p>`;
+  else if(r.timeout) body=bad("The AI took too long to respond. Please try again.");
+  else if(r.available===false) body=bad("Couldn't reach the AI backend. Make sure Flask is running on port 5000, then try again.");
+  else if(r.error && /no speech/i.test(r.error)) body=`<p class="note" style="color:var(--ok)">⚠️ No speech was detected in your recording. Check that your microphone is on, speak clearly, and try again.</p>`;
+  else if(r.error) body=bad("The backend couldn't evaluate this answer: "+esc(r.error));
+  else if(!["situation","task","action","result"].every(k=>k in r)) body=bad("The backend sent an unexpected response.");
   else {
+    const transcript = (r.transcript!==undefined)
+      ? `<div style="margin:12px 0;padding:12px 14px;border-left:3px solid var(--orange);background:rgba(255,255,255,.04);border-radius:8px"><b>Your recorded answer</b><p class="note" style="margin-top:6px">“${esc(r.transcript)}”</p></div><p style="margin-top:10px"><b>STAR evaluation</b></p>`
+      : "";
     const parts=[["S","Situation","situation"],["T","Task","task"],["A","Action","action"],["R","Result","result"]];
     const boxes=parts.map(([l,name,k])=>{
       const ok=r[k]===1;
       return `<div style="flex:1;text-align:center;padding:10px;border-radius:10px;background:${ok?"rgba(80,200,120,.15)":"rgba(255,90,90,.15)"}"><b style="font-size:1.4rem">${ok?1:0}</b><div class="note">${l} · ${name}</div></div>`;
     }).join("");
-    body=`<div style="display:flex;gap:10px;margin:12px 0">${boxes}</div><p><b>Feedback:</b> ${esc(r.feedback||"")}</p>`;
+    body=`${transcript}<div style="display:flex;gap:10px;margin:12px 0">${boxes}</div><p><b>Feedback:</b> ${esc(r.feedback||"")}</p>`;
   }
   return `<div class="card" style="margin-bottom:14px">${head}${body}</div>`;
 }
@@ -619,8 +652,10 @@ async function renderStar(){
   const status=document.getElementById("starStatus"), box=document.getElementById("starResults");
   box.innerHTML="";
   if(!state.answers.length){ status.textContent="No answers to evaluate."; return; }
-  status.textContent="Evaluating your answers… this can take a little while once the AI model is connected.";
-  const results=await Promise.all(state.answers.map(a=>withTimeout(a.aiPromise||Promise.resolve({skipped:"No typed answer."}),60000)));
+    status.textContent = state.answers.some(a=>a.kind==="recording")
+    ? "Transcribing your recording and analyzing your answers… this can take a minute."
+    : "Analyzing your answers…";
+    const results=await Promise.all(state.answers.map(a=>withTimeout(a.aiPromise||Promise.resolve({skipped:"No typed answer."}), a.kind==="recording"?180000:60000)));
   if(run!==state.starRun) return;
   status.textContent="";
   box.innerHTML=state.answers.map((a,i)=>starCard(a,i,results[i])).join("");
@@ -701,6 +736,18 @@ const AI = { async call(path,payload){ if(!BACKEND_URL) return {available:false}
  catch(e){ return {available:false}; } } };
 ["generateQuestions","evaluateAnswer","analyzeStar","transcribe","analyzeSpeech","analyzeVideo","personalize","improvementPlan"].forEach(n=>AI[n]=p=>AI.call("/"+n,p));
 AI.evaluateAnswer = p => AI.call("/evaluate", p);
+// Upload a recording with FormData. Do NOT set Content-Type: the browser adds the multipart boundary itself.
+AI.evaluateRecording = async (question, blob) => {
+  if(!BACKEND_URL) return {available:false};
+  const form = new FormData();
+  form.append("question", question);
+  form.append("recording", blob, (blob && blob.name) ? blob.name : "interview.webm");
+  try{
+    const r = await fetch(BACKEND_URL + "/evaluate-recording", {method:"POST", body:form});
+    try { return await r.json(); }
+    catch(e){ return {error: r.status===413 ? "The recording is too large to upload." : "The backend sent an unexpected response."}; }
+  }catch(e){ return {available:false}; }
+};
 const AI_MODULES = [  // [name, what it will do, planned tool, function]
 ["Answer evaluation","Scores the relevance, clarity, and quality of each answer.","LLM via backend","evaluateAnswer"],
 ["STAR-method analysis","Finds the Situation, Task, Action, and Result in your answer.","LLM via backend","analyzeStar"],
