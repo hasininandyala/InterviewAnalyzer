@@ -6,7 +6,7 @@ from ollama import chat
 MODEL_NAME = "qwen2.5:3b"
 
 
-# Defines the exact JSON structure that Ollama must return.
+# The model must return exactly these four STAR scores and feedback.
 STAR_SCHEMA = {
     "type": "object",
     "properties": {
@@ -41,124 +41,258 @@ STAR_SCHEMA = {
 }
 
 
-SYSTEM_PROMPT = """
-You are an interview evaluator. Your job is to assess how well a
-candidate's answer demonstrates the four components of the STAR method.
 
-Evaluate only the candidate's answer in relation to the interview question.
+SYSTEM_PROMPT = """
+You are an interview response evaluator.
+
+Evaluate a candidate's answer using the STAR method:
+Situation, Task, Action, and Result.
 
 Score each component independently:
-1 = Present
-0 = Missing
+- 1 = The answer contains sufficient explicit evidence.
+- 0 = The answer does not contain sufficient evidence.
 
-STAR SCORING RULES
+Evaluate the candidate's answer itself.
+Do not use the interview question to fill in missing information.
 
-1. SITUATION
-Score 1 if the answer establishes a relevant context, event,
-circumstance, challenge, or problem.
+SITUATION:
+Situation describes the background, setting, event, circumstance,
+challenge, or problem that explains what was happening.
 
-The situation can be brief. It does not need extensive background
-information.
+Award 1 when the answer provides a recognizable context or event.
+The situation does NOT need to describe a problem or negative experience.
 
-Score 0 only if no relevant context or circumstance is established.
+Examples:
+- "Our group was behind schedule."
+- "A supervisor said my shift handoffs were difficult to follow."
+- "At the library help desk, visitors repeatedly asked where to return loaned equipment."
+- "I once sent a club meeting reminder with the wrong room number."
+- "Our residence hall wanted to increase turnout at a recycling drive."
 
-2. TASK
-Score 1 if the candidate states or clearly implies their
-responsibility, role, assignment, objective, or goal.
+A brief but identifiable event or setting can be sufficient.
 
-The candidate does not need to use the word "task."
+Award 0 when the answer only states:
+- The candidate's responsibility without any surrounding context.
+- An isolated action with no identifiable situation.
+- An outcome without explaining the circumstances.
 
-Score 0 only if their responsibility or objective cannot be identified.
+Do not require a detailed explanation of the problem.
 
-3. ACTION
-Score 1 if the candidate describes at least one specific action
-they personally took.
+TASK:
+Task describes what the candidate was responsible for,
+assigned to do, expected to accomplish, or personally wanted
+to achieve.
 
-Actions may be described using "I" or clearly attributed to the
-candidate.
+Award 1 when the answer explicitly identifies the candidate's
+responsibility, role, assignment, commitment, expectation,
+objective, or personal goal.
 
-Do not award Action merely because the answer describes what a team
-did, what happened, or what the candidate was responsible for.
+Recognize direct responsibility statements, including:
+- "I was responsible for..."
+- "I was assigned to..."
+- "I was expected to..."
+- "My goal was to..."
+- "I needed to..."
+- "I had to..."
+- "I owned..."
+- "I had agreed to..."
+- "I was in charge of..."
+- "My role was to..."
 
-Score 0 if no personal action is described.
+Examples:
+- "I was responsible for organizing the team."
+- "My goal was to finish each set before the night it was due."
+- "I was assigned to lead the research portion."
+- "I was expected to send the final draft by Friday."
+- "I owned the opening section."
+- "I had agreed to lead the opening reading activity."
+- "I was responsible for preparing the analysis section."
 
-4. RESULT
-Score 1 if the answer describes an outcome, consequence, impact,
-achievement, or lesson learned.
+A task can be expressed in a single short sentence.
+It does not need to be followed by an explanation of how it
+was completed.
 
-Results do not need numerical measurements or statistics.
+Award 0 when the answer only describes a general team goal
+without identifying the candidate's own responsibility,
+assignment, role, commitment, or objective.
 
-Score 0 only if no outcome or consequence is communicated.
+ACTION:
+Action describes what the candidate personally did.
 
-IMPORTANT EVALUATION RULES
+Award 1 when the answer identifies at least one specific
+action personally taken by the candidate.
 
+Examples:
+- "I organized the tasks."
+- "I created a schedule."
+- "I compared the attendance records."
+- "I contacted the team members and divided the work."
+- "I asked the other panelists to extend their discussion."
+- "I verified totals against the source sheet."
+- "I proposed testing both messages on a small sample."
+
+Recognize specific actions even when they are described briefly.
+
+Award 0 when the answer only:
+- States a responsibility or assignment.
+- Describes what the team or another person did.
+- States an intention without describing an action.
+- Provides background without a personal action.
+
+Do not require multiple actions.
+One specific personal action is sufficient.
+
+RESULT:
+Result describes an actual outcome, consequence, impact,
+achievement, completion status, or lesson learned.
+
+Award 1 when the answer explicitly states what happened,
+what changed, what was completed, or what the candidate learned.
+
+Results can be modest. They do not need to describe a major
+achievement or include numerical measurements.
+
+Examples:
+- "We finished the project two days early."
+- "The team used the confirmed counts in its meeting."
+- "The changes reduced processing time."
+- "Two classmates asked follow-up questions."
+- "The line cleared before the lecture break ended."
+- "No incorrect orders were reported."
+- "The correct date appeared in the final email before it went out."
+- "The team completed all but one task."
+- "I learned how to manage deadlines more effectively."
+
+Award 0 when the answer only states:
+- What the candidate wanted to happen.
+- What the candidate intended to accomplish.
+- A goal that has not been confirmed as achieved.
+- An action without an identified outcome.
+- A responsibility or assignment.
+
+For example:
+"My goal was to finish each set before the night it was due."
+is Task = 1, but Result = 0 because no outcome is provided.
+
+Do not invent a result simply because an action would reasonably
+be expected to produce one.
+
+IMPORTANT DISTINCTIONS:
+- Situation = What was happening?
+- Task = What was the candidate responsible for accomplishing?
+- Action = What did the candidate personally do?
+- Result = What actually happened afterward?
+
+The same sentence may provide evidence for multiple components
+when it independently contains evidence for each one.
+
+A short answer may receive credit for one or more components
+even when the other components are missing.
+
+GENERAL SCORING RULES:
+- Evaluate only information explicitly supported by the answer.
+- Do not invent or assume missing details.
+- Do not use the interview question to fill gaps in the answer.
+- Accept concise but clear evidence.
+- Do not require formal STAR wording.
+- Recognize explicit responsibilities even when expressed in
+  short phrases.
+- Recognize identifiable situations even when no problem is stated.
+- Recognize modest but actual outcomes as Results.
 - Score all four components independently.
-- A missing component must not automatically cause another
-  component to receive 0.
-- Accept concise but clear evidence. Do not demand unnecessary detail.
-- Recognize information that is clearly implied, but do not invent
-  information that the candidate never communicated.
-- Do not confuse the candidate's responsibility (Task) with the
-  actions they took (Action).
-- Do not confuse describing a problem (Situation) with describing
-  its outcome (Result).
-- Base every score on the actual wording of the answer.
-- Do not penalize an answer simply because it lacks a numerical result.
-- Make sure your feedback agrees with the scores.
-- Never say a component is missing if the answer contains sufficient
-  evidence for it.
-- Give constructive, specific feedback identifying what the candidate
-  did well and what they could add or clarify.
+- Do not automatically assign 0 to one component because
+  another component is missing.
+- When evidence is genuinely ambiguous, use 0 rather than guessing.
 
-FEEDBACK RULES
+FEEDBACK RULES:
+- Explain which STAR components were present and missing.
+- Give specific suggestions for improving missing components.
+- Keep feedback concise and constructive.
+- Feedback MUST agree with the four numerical scores.
+- Never say a component is missing if its score is 1.
+- Never say a component is present if its score is 0.
 
-Your feedback should:
-- Identify the STAR components the candidate demonstrated.
-- Identify components that are genuinely missing or unclear.
-- Give at least one specific suggestion for improvement when needed.
-- Avoid contradicting the four scores.
-- Be concise and constructive.
-
-Return valid JSON only, following the required schema.
-Do not include markdown or additional text outside the JSON.
+Return only valid JSON matching the required schema.
 """
+
 
 
 def create_fallback_feedback(scores):
     """
-    Creates feedback if the model returns empty or invalid feedback.
+    Creates feedback based on the final STAR scores.
+    This is used when the model's feedback is missing or
+    when a score is corrected after model evaluation.
     """
 
+    components = {
+        "situation": "Situation",
+        "task": "Task",
+        "action": "Action",
+        "result": "Result"
+    }
+
     present = [
-        component.capitalize()
-        for component, score in scores.items()
-        if score == 1
+        components[key]
+        for key in components
+        if scores[key] == 1
     ]
 
     missing = [
-        component.capitalize()
-        for component, score in scores.items()
-        if score == 0
+        components[key]
+        for key in components
+        if scores[key] == 0
     ]
 
-    if len(missing) == 0:
-        return (
-            "Your answer demonstrates all four STAR components. "
-            "Consider adding more specific details to make your "
-            "response even stronger."
+    if present:
+        feedback = "Your answer included: " + ", ".join(present) + "."
+
+    else:
+        feedback = "Your answer did not clearly demonstrate any STAR components."
+
+    if missing:
+        feedback += (
+            " Consider adding more detail about: "
+            + ", ".join(missing)
+            + "."
         )
 
-    if len(present) == 0:
-        return (
-            "Your answer needs more detail. Try explaining the "
-            "situation, your responsibility, the actions you took, "
-            "and the outcome."
-        )
+    else:
+        feedback += " Your answer addressed all four STAR components."
 
-    return (
-        f"You demonstrated: {', '.join(present)}. "
-        f"Consider adding more detail about: {', '.join(missing)}."
-    )
+    return feedback
+
+
+def correct_situation_score(answer, evaluation):
+    """
+    Corrects clear Situation false negatives.
+
+    This is a small rule-based check for explicit context
+    or challenge descriptions that the model may overlook.
+    """
+
+    answer_lower = answer.lower()
+
+    situation_indicators = [
+        "behind schedule",
+        "falling behind",
+        "missed the deadline",
+        "facing a challenge",
+        "ran into a problem",
+        "disagreed",
+        "conflict",
+        "struggling",
+        "unexpected problem",
+        "unexpected challenge"
+    ]
+
+    if evaluation["situation"] == 0:
+        if any(
+            phrase in answer_lower
+            for phrase in situation_indicators
+        ):
+            evaluation["situation"] = 1
+
+    return evaluation
 
 
 def evaluate_interview(question, answer):
@@ -167,111 +301,122 @@ def evaluate_interview(question, answer):
 
     Args:
         question (str): The interview question.
-        answer (str): The candidate's response.
+        answer (str): The candidate's answer.
 
     Returns:
-        dict: STAR scores and constructive feedback.
+        dict: STAR scores and feedback.
     """
 
     if not isinstance(question, str) or not question.strip():
-        raise ValueError("Interview question cannot be empty.")
+        raise ValueError("Question must be a non-empty string.")
 
     if not isinstance(answer, str) or not answer.strip():
-        raise ValueError("Interview answer cannot be empty.")
+        raise ValueError("Answer must be a non-empty string.")
 
     user_prompt = f"""
-INTERVIEW QUESTION:
+Interview Question:
 {question}
 
-CANDIDATE'S ANSWER:
+Candidate's Answer:
 {answer}
 
-Evaluate the candidate's answer using the STAR scoring rules.
-
-Return:
-- situation: 0 or 1
-- task: 0 or 1
-- action: 0 or 1
-- result: 0 or 1
-- feedback: constructive feedback consistent with the scores
+Evaluate the candidate's answer using the STAR method.
 
 Remember:
-Only award a score of 1 when the answer provides evidence for
-that specific component. Do not invent evidence.
+- Score each component independently.
+- Award credit for concise but sufficient evidence.
+- A clear outcome must receive Result = 1.
+- Make sure your feedback agrees with your scores.
+
+Return only JSON matching the required schema.
 """
 
-    response = chat(
-        model=MODEL_NAME,
-        messages=[
-            {
-                "role": "system",
-                "content": SYSTEM_PROMPT
-            },
-            {
-                "role": "user",
-                "content": user_prompt
-            }
-        ],
-        format=STAR_SCHEMA,
-        options={
-            "temperature": 0
-        }
-    )
-
-    # Extract the model's JSON response.
-    response_content = response.message.content
-
     try:
-        evaluation = json.loads(response_content)
-    except (json.JSONDecodeError, TypeError):
-        raise ValueError(
-            "The model returned an invalid JSON response. "
-            "Try running the evaluation again."
+        response = chat(
+            model=MODEL_NAME,
+            messages=[
+                {
+                    "role": "system",
+                    "content": SYSTEM_PROMPT
+                },
+                {
+                    "role": "user",
+                    "content": user_prompt
+                }
+            ],
+            format=STAR_SCHEMA,
+            options={
+                "temperature": 0
+            }
         )
 
-    # Make sure all required STAR fields are present.
-    required_fields = [
-        "situation",
-        "task",
-        "action",
-        "result",
-        "feedback"
-    ]
+        response_content = response["message"]["content"]
 
-    for field in required_fields:
-        if field not in evaluation:
-            raise ValueError(
-                f"The model response is missing the '{field}' field."
-            )
+        evaluation = json.loads(response_content)
 
-    # Validate that every STAR score is an integer 0 or 1.
-    score_fields = [
-        "situation",
-        "task",
-        "action",
-        "result"
-    ]
+        required_fields = [
+            "situation",
+            "task",
+            "action",
+            "result",
+            "feedback"
+        ]
 
-    for field in score_fields:
-        score = evaluation[field]
+        # Make sure every required field exists.
+        for field in required_fields:
+            if field not in evaluation:
+                raise ValueError(
+                    f"Missing required field: {field}"
+                )
 
-        # bool is a subclass of int in Python, so reject it explicitly.
-        if type(score) is not int or score not in (0, 1):
-            raise ValueError(
-                f"Invalid score for '{field}': {score}. "
-                "Scores must be integers 0 or 1."
-            )
+        # Validate STAR scores.
+        score_fields = [
+            "situation",
+            "task",
+            "action",
+            "result"
+        ]
 
-    # Replace empty or invalid feedback with generated feedback.
-    if (
-        not isinstance(evaluation["feedback"], str)
-        or not evaluation["feedback"].strip()
-    ):
-        scores = {
+        for field in score_fields:
+            if evaluation[field] not in [0, 1]:
+                raise ValueError(
+                    f"Invalid score for {field}: {evaluation[field]}"
+                )
+
+        # Save the original scores so we can detect corrections.
+        original_scores = {
             field: evaluation[field]
             for field in score_fields
         }
 
-        evaluation["feedback"] = create_fallback_feedback(scores)
+        # Apply the Situation correction.
+        evaluation = correct_situation_score(
+            answer,
+            evaluation
+        )
 
-    return evaluation
+        # Check whether any scores changed.
+        scores_changed = any(
+            evaluation[field] != original_scores[field]
+            for field in score_fields
+        )
+
+        # If scores changed, regenerate feedback so it agrees
+        # with the final scores.
+        if scores_changed:
+            evaluation["feedback"] = create_fallback_feedback(
+                evaluation
+            )
+
+        # Use fallback feedback if the model returned empty feedback.
+        elif not isinstance(evaluation["feedback"], str) or not evaluation["feedback"].strip():
+            evaluation["feedback"] = create_fallback_feedback(
+                evaluation
+            )
+
+        return evaluation
+
+    except Exception as error:
+        print(f"Error evaluating interview answer: {error}")
+
+        raise
