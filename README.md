@@ -117,3 +117,15 @@ Potential areas for improvement include:
 - Testing with a larger and more diverse set of labeled interview responses.
 - Improving evaluation accuracy and feedback quality.
 - Supporting additional recording formats and testing them individually.
+
+### Software Versions
+
+| Component | Version / Configuration |
+|---|---|
+| Qwen model | `qwen2.5:3b` |
+| Ollama | `0.40.16` |
+| Faster-Whisper | `1.2.1` |
+| Whisper model | `base.en` |
+| Device | CPU |
+| Compute type | `int8` |
+| Language | English |
