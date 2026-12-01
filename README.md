@@ -45,3 +45,75 @@ The implementation includes:
 File: `backend/transcriber.py`
 
 The transcription module uses Faster-Whisper with the English
+
+
+## Meeting 5: ML Implementation and Integration
+
+### 1. Language Model
+
+- **Model:** Qwen 2.5 3B
+- **Model identifier:** `qwen2.5:3b`
+- **Runtime:** Ollama
+- **Purpose:** Evaluate interview responses using the STAR framework.
+- **Output:** Structured JSON containing binary scores (0 or 1) for Situation, Task, Action, and Result, along with written feedback.
+
+The evaluation prompt was refined to score each STAR component independently and require explicit evidence from the candidate's response. Feedback is generated to remain consistent with the assigned scores.
+
+### 2. Speech-to-Text
+
+- **Library:** Faster-Whisper
+- **Model:** `base.en`
+- **Device:** CPU
+- **Compute type:** int8
+- **Language:** English
+
+The transcription component converts recorded interview responses into text before passing them to the language model for evaluation.
+
+### 3. Backend Integration
+
+The Flask backend supports two evaluation methods:
+
+- `/evaluate`: Evaluates typed interview responses.
+- `/evaluate-recording`: Accepts an audio/video recording, transcribes it, and evaluates the resulting transcript.
+
+The recording workflow is:
+
+1. User submits a recording.
+2. Backend receives the uploaded file.
+3. Faster-Whisper transcribes the recording.
+4. The transcript is passed to the Qwen model.
+5. The backend returns the transcript, STAR scores, and feedback.
+6. The frontend displays the results.
+
+### 4. Evaluation Results
+
+A total of 52 labeled answers were evaluated.
+
+| Metric | Result |
+|---|---:|
+| Overall | 77.88% |
+| Situation | 75.00% |
+| Task | 69.23% |
+| Action | 84.62% |
+| Result | 82.69% |
+
+### 5. Testing
+
+The following functionality was tested:
+
+- Typed-answer evaluation through the Flask API.
+- Audio transcription using Faster-Whisper.
+- Browser-recorded WebM audio.
+- Recording submission through the frontend.
+- End-to-end transcription and STAR evaluation.
+- Display of the transcript, STAR scores, and feedback.
+
+### 6. Limitations and Future Improvements
+
+Potential areas for improvement include:
+
+- Improving consistency when scoring borderline STAR responses.
+- Reducing transcription errors, especially with unclear audio.
+- Testing with a larger and more diverse set of labeled interview responses.
+- Improving evaluation accuracy and feedback quality.
+- Supporting additional recording formats and testing them individually.
