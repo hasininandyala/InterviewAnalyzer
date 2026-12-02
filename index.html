@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InterviewIQ – AI Interview Coach</title>
+<title>Interview Analyzer – AI Interview Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -382,6 +383,40 @@ footer {
 
   .star-grid { grid-template-columns: repeat(2, 1fr); }
 }
+/* ===== LIGHT CLEAN THEME (delete this block to go back to the dark style) ===== */
+:root{--bg:#F7F7F5;--glass:#FFFFFF;--line:#E4E4E0;--text:#1C1C1E;--muted:#6B6B70;--orange:#D9661F;--amber:#B4531A;--good:#1F8F5F;--bad:#D14343;color-scheme:light}
+body{font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;font-size:16px}
+h1,h2,h3,h4{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.background{background:var(--bg)}
+nav{background:rgba(247,247,245,.92);backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo{font-weight:600;font-size:1.25rem}
+.logo span,.gradient{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--orange)}
+h1 .gradient{color:inherit}
+.tab{font-weight:500}
+.tab:hover,.tab.active{background:#FFF3E8;border-color:var(--orange);color:var(--text)}
+.btn{background:#1C1C1E;color:#fff;border-radius:6px;font-weight:500;padding:11px 20px;box-shadow:none}
+.btn:hover{transform:none;box-shadow:none;background:#000}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:#fff;border-color:#BDBDB8}
+.card,.option,.question{background:var(--glass);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card:hover{border-color:var(--line)}
+.option.selected{background:#FFF3E8;border-color:var(--orange)}
+.question{font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:1.5rem}
+.eyebrow{text-transform:none;letter-spacing:0;font-weight:600}
+input[type="text"],textarea{background:#fff;color:var(--text);border:1px solid var(--line)}
+input:focus,textarea:focus{outline:none;border-color:var(--orange)}
+.timer{background:#FFF3E8;border-color:#F2C9A8;color:var(--amber);font-weight:600}
+.timer.low{background:#FDECEC;border-color:var(--bad);color:var(--bad)}
+.progress{background:#ECECE8}
+.progress div{background:var(--orange)}
+.banner{background:#FFF6EC;border-color:#F3D2B3;color:#7A3E12}
+.star-score{background:#F3F3F0}
+.star-score b{color:var(--text)}
+.tag{color:var(--amber);border-color:#F2C9A8;background:#FFF3E8;font-weight:500}
+/* home page: simpler hero, no fake demo scores */
+.wordmark,.preview{display:none}
+.hero{grid-template-columns:1fr;min-height:auto;padding:56px 0 24px;max-width:720px}
+h1{font-size:clamp(2rem,4.5vw,2.75rem)}
 </style>
 </head>
 
@@ -413,13 +448,11 @@ footer {
         </div>
 
         <h1>
-          Turn Practice Into Your
-          <span class="gradient">Competitive Edge.</span>
+          Practice your interview answers out loud.
         </h1>
 
         <p class="note">
-          Practice interviews, strengthen your answers,
-          and prepare for real opportunities.
+          Pick a behavioral question, answer by typing or recording, and see which parts of the STAR method your answer covers.
         </p>
 
         <button class="btn" onclick="go('setup')">
