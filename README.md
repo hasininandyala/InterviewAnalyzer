@@ -129,3 +129,27 @@ Potential areas for improvement include:
 | Device | CPU |
 | Compute type | `int8` |
 | Language | English |
+
+### STAR Evaluation: Prompt Comparison
+
+We evaluated two prompt versions using a labeled dataset of 52 interview answers. Each answer was evaluated across the four STAR components: Situation, Task, Action, and Result.
+
+| STAR Component | Original Prompt | Strict Prompt |
+|---|---:|---:|
+| Situation | 75.00% | 63.46% |
+| Task | 69.23% | 53.85% |
+| Action | 84.62% | 86.54% |
+| Result | 82.69% | 75.00% |
+| **Overall Accuracy** | **77.88%** | **69.71%** |
+
+The original prompt achieved 77.88% overall accuracy, compared with 69.71% for the strict prompt. Although the strict prompt slightly improved Action classification, it performed worse on Situation, Task, and Result.
+
+Based on these results, we retained the original prompt because it demonstrated better overall agreement with the labeled dataset. The strict prompt produced more detailed explanations, but this did not translate into improved classification accuracy.
+
+**Evaluation limitation:** Results reflect agreement with the available 52 labeled answers and may be affected by the quality and consistency of the human annotations.
+
+### Evaluation Reliability
+
+Both prompt versions successfully processed all 52 labeled interview answers without any recorded evaluation errors. The `error` column contained zero non-null entries in both evaluation result files.
+
+The original prompt achieved 77.88% overall STAR classification accuracy, compared with 69.71% for the strict prompt. Based on this comparison, the original prompt was retained as the primary evaluator.
