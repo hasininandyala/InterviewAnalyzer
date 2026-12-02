@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InterviewIQ – AI Interview Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
 <style>
 /* ===== 1. STYLE: midnight navy + glowing orange. Change colors in :root ===== */
 :root{--bg:#050E21;--navy:#0B1F3F;--orange:#FF7A1A;--amber:#FFB347;--glass:rgba(14,32,66,.62);--line:rgba(130,170,255,.18);--text:#EEF3FC;--muted:#A3B3CF;--good:#3DD598;--ok:#FFC24B;--bad:#FF7B7B;--glow:0 0 28px rgba(255,122,26,.35);color-scheme:dark}
@@ -190,6 +191,76 @@ nav{flex-wrap:wrap;gap:8px 16px}
 @media(max-width:700px){.demo-grid,.cmp{grid-template-columns:1fr}.navr .link{display:none}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:44px;gap:36px}.preview{animation:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== LIGHT CLEAN THEME: delete this whole block to go back to the old style ===== */
+:root{--bg:#F7F7F5;--glass:#FFFFFF;--line:#E4E4E0;--text:#1C1C1E;--muted:#6B6B70;--orange:#D9661F;--amber:#B4531A;--good:#1F8F5F;--ok:#B7791F;--bad:#D14343;--glow:none;color-scheme:light}
+body,.bg{background:var(--bg)}
+.bg i,.grid,.hero::before,.card::after,.preview::before{display:none}
+nav{background:rgba(247,247,245,.92);border-bottom:1px solid var(--line)}
+.card,.opt,.preview,.question,.final{background:var(--glass);border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card:hover,.opt:hover{transform:none;box-shadow:0 1px 2px rgba(0,0,0,.04);border-color:var(--line)}
+.opt.sel,.tab.on{background:#FFF3E8;border-color:var(--orange);box-shadow:none}
+.btn{background:#1C1C1E;color:#fff;box-shadow:none;border-radius:8px;font-weight:600}
+.btn:hover{transform:none;box-shadow:none;background:#000}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:#BDBDB8;box-shadow:none}
+.back{color:var(--text);border-color:var(--line)}
+.wordmark span,.logo span,.grad,.hero .grad{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--orange);animation:none;filter:none}
+.mark,.num,.st.on i{background:var(--orange);color:#fff;box-shadow:none}
+.icon,.qicon{background:#F3F3F0;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.st i{background:#EDEDEA}
+.wordmark,.hero h1,.hero p,.cta,.chips,.cats .card,.preview,.pillbadge::before,.qicon,.skel,.wave i{animation:none}
+.bar,.pace{background:#ECECE8}.bar>div{background:var(--orange);box-shadow:none}
+.dots i{background:#DCDCD7}.dots i.on{background:var(--orange);box-shadow:none}
+.skel{background:#ECECE8}
+.ring{box-shadow:none}.ring span{background:var(--glass)}
+.pill{color:#fff}
+.timer{background:#FFF3E8;border-color:#F2C9A8;color:var(--amber)}
+.timer.low{background:#FDECEC;border-color:var(--bad);color:var(--bad)}
+.question::before,.eyebrow,.srow b,code{color:var(--amber)}
+textarea,select,input[type=file],input[type=text]{background:#fff;color:var(--text);border:1px solid var(--line)}
+textarea:focus,select:focus,input[type=text]:focus{border-color:var(--orange);box-shadow:none}
+.banner,.sumbox{background:#FFF6EC;border-color:#F3D2B3}.banner{color:#7A3E12}
+.tag,.eyebrow{text-transform:none;letter-spacing:0}
+.tag.demo{color:var(--amber);background:#FFF3E8;border-color:#F2C9A8}
+.tag.backend{color:#3B5BDB;background:#EEF2FF;border-color:#C7D2FE}
+.tag.live{color:var(--good);background:#EAF7F0;border-color:#BFE6D1}
+.pillbadge{color:var(--amber)}
+mark{color:#7A3E12;background:#FFE7D1}
+.mission{background:none}.quote{background:#FFF6EC;box-shadow:none}
+.dot{box-shadow:none}
+.reveal{opacity:1;transform:none}
+/* home page: hide made-up demo data (delete these 2 lines to show it again) */
+.preview,.chips,#demo,#demo + .wrap{display:none}
+.hero{grid-template-columns:1fr;max-width:760px}
+
+/* ===== TYPOGRAPHY: calmer, more editorial ===== */
+body{font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.6}
+h1,h2,h3,.final h2,.mission h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+h2{font-size:1.6rem}h3{font-size:1.15rem}
+.wordmark,.freeline,.mission .quote{display:none}
+.hero{padding:96px 5% 72px}
+.hero h1{font-size:clamp(2rem,4.5vw,2.75rem);line-height:1.2;letter-spacing:-.01em;margin-bottom:16px;font-weight:600}
+.hero h1 .grad{color:inherit}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:560px}
+.logo{font-weight:600;letter-spacing:0}
+.mark{border-radius:6px}
+.btn{font-weight:500;padding:11px 20px;border-radius:6px}
+.tab{font-weight:500}
+.mission{text-align:left;padding:64px 5%}
+.mission h2{font-size:1.8rem}
+.question{font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:1.5rem}
+.tag{font-weight:500;font-size:.75rem}
+.eyebrow{font-weight:600;font-size:.85rem}
+
+/* ===== INTERVIEW PAGE: question & answer on the left, tips on the right ===== */
+#interview .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:32px;max-width:1120px;align-items:start}
+#interview .wrap>*{grid-column:1}
+#interview .wrap>.back,#interview .topline,#interview .wrap>.bar{grid-column:1/-1}
+#interview .cmp{grid-column:2;grid-row:4/span 9;grid-template-columns:1fr;margin:0!important;position:sticky;top:96px;align-self:start}
+#interview .cmp>.card:nth-child(2){display:none}
+#interview .question{margin-top:22px}
+@media(max-width:860px){#interview .wrap{display:block}#interview .cmp{position:static;margin:16px 0!important}}
 </style>
 </head>
 <body>
