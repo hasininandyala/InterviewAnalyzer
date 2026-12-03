@@ -1,5 +1,6 @@
 
 import json
+from unittest import result
 from ollama import chat
 
 
@@ -36,6 +37,8 @@ def evaluate_interview(question, answer):
     )
 
     result = json.loads(response.message.content)
+    print("RAW QWEN RESPONSE:", response.message.content)
+    print("PARSED RESULT:", result)
 
     required_keys = {
         "situation", "task", "action", "result", "feedback"
